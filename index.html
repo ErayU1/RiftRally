@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071321">
+  <meta name="description" content="ULTIMATE TENNIS — Tekli, çiftli ve yapay zekâya karşı oynanabilen modern tenis oyunu.">
+  <title>ULTIMATE TENNIS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <main id="stage" aria-label="ULTIMATE TENNIS oyun alanı">
+      <canvas id="game" width="1280" height="720" aria-label="Tenis kortu"></canvas>
+
+      <!-- ===================== MAÇ İÇİ SKOR TABLOSU ===================== -->
+      <div id="hud" class="hud is-hidden" aria-hidden="true">
+        <div class="scoreboard" id="scoreboard">
+          <div class="score-team score-team--blue">
+            <span class="serve-dot" id="serveLeft" title="Servis atan takım"></span>
+            <div class="score-team-text">
+              <span class="score-name" id="nameLeft">OYUNCU 1</span>
+              <span class="score-sub" id="subLeft">TEKLİ MAÇ</span>
+            </div>
+            <span class="score-num" id="scoreLeft">0</span>
+          </div>
+          <div class="score-mid">
+            <span class="score-colon">:</span>
+            <span class="score-rally" id="rallyCount">RALLİ 0</span>
+          </div>
+          <div class="score-team score-team--coral">
+            <span class="score-num" id="scoreRight">0</span>
+            <div class="score-team-text">
+              <span class="score-name" id="nameRight">OYUNCU 2</span>
+              <span class="score-sub" id="subRight">TEKLİ MAÇ</span>
+            </div>
+            <span class="serve-dot" id="serveRight" title="Servis atan takım"></span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btnHudSound" class="hud-btn" type="button" title="Sesi aç / kapat" aria-label="Sesi aç veya kapat">
+            <span class="sound-glyph" aria-hidden="true">♪</span><span class="hud-btn-label">SES</span>
+          </button>
+          <button id="btnHudPause" class="hud-btn" type="button" title="Maçı duraklat (Esc)" aria-label="Maçı duraklat">
+            <span class="pause-glyph" aria-hidden="true"></span><span class="hud-btn-label">MOLA</span>
+          </button>
+        </div>
+
+        <div class="hud-hint" id="hudHint"></div>
+      </div>
+
+      <!-- ===================== ANA MENÜ ===================== -->
+      <section id="screen-menu" class="screen screen--menu" aria-label="Ana menü">
+        <div class="menu-content">
+          <header class="brand">
+            <div class="brand-topline">
+              <span class="brand-ball" aria-hidden="true"></span>
+              <span class="brand-kicker">PRO TENNIS ARENA</span>
+            </div>
+            <h1 class="brand-title">
+              <span class="brand-ultimate">ULTIMATE</span>
+              <span class="brand-tennis">TENNIS</span>
+            </h1>
+            <p class="brand-tagline">HIZ. AÇI. ŞAMPİYONLUK.</p>
+          </header>
+
+          <nav class="mode-list" aria-label="Oyun modları">
+            <button class="mode-card" type="button" data-mode="singles">
+              <span class="mode-accent" aria-hidden="true"></span>
+              <span class="mode-badge mode-badge--blue">1V1</span>
+              <span class="mode-info">
+                <span class="mode-title">TEKLİ MAÇ</span>
+                <span class="mode-desc">İki oyuncu, tek kort. Klavyenin iki yakası karşı karşıya.</span>
+              </span>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="mode-card" type="button" data-mode="doubles">
+              <span class="mode-accent" aria-hidden="true"></span>
+              <span class="mode-badge mode-badge--gold">2V2</span>
+              <span class="mode-info">
+                <span class="mode-title">ÇİFTLİ MAÇ</span>
+                <span class="mode-desc">Dört oyuncu, iki takım. Aynı klavyede takım oyunu.</span>
+              </span>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="mode-card" type="button" data-mode="ai">
+              <span class="mode-accent" aria-hidden="true"></span>
+              <span class="mode-badge mode-badge--coral">AI</span>
+              <span class="mode-info">
+                <span class="mode-title">YAPAY ZEKÂYA KARŞI</span>
+                <span class="mode-desc">Kolay, orta veya zor seviyede akıllı rakibe meydan oku.</span>
+              </span>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </button>
+          </nav>
+
+          <footer class="menu-footer">
+            <button id="btnHelp" class="btn btn-ghost" type="button">NASIL OYNANIR?</button>
+            <button id="btnSound" class="btn btn-ghost" type="button" aria-pressed="true">
+              <span class="sound-glyph" aria-hidden="true">♪</span> <span id="btnSoundLabel">SES: AÇIK</span>
+            </button>
+          </footer>
+        </div>
+
+        <aside class="menu-side" aria-hidden="true">
+          <div class="live-pill"><span class="live-dot"></span> KORT HAZIR</div>
+          <div class="menu-stats">
+            <div class="menu-stat">
+              <strong>5</strong>
+              <span>PUANDA<br>MAÇI KAZAN</span>
+            </div>
+            <div class="menu-stat">
+              <strong>3</strong>
+              <span>FARKLI<br>OYUN MODU</span>
+            </div>
+            <div class="menu-stat">
+              <strong>4</strong>
+              <span>AYNI KLAVYEDE<br>OYUNCUYA KADAR</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ===================== MOD HAZIRLIK EKRANI ===================== -->
+      <section id="screen-setup" class="screen screen--overlay is-hidden" aria-label="Maç kurulumu" aria-hidden="true">
+        <div class="panel setup-panel" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+          <button id="btnSetupBack" class="panel-back" type="button">← GERİ</button>
+          <div class="panel-head">
+            <p class="eyebrow" id="setupEyebrow">OYUN MODU</p>
+            <h2 id="setupTitle">TEKLİ MAÇ</h2>
+            <p id="setupDesc" class="panel-desc"></p>
+          </div>
+          <div id="setupContent" class="setup-content"></div>
+          <div class="panel-actions">
+            <button id="btnSetupStart" class="btn btn-primary btn-lg" type="button">
+              MAÇA BAŞLA <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== NASIL OYNANIR ===================== -->
+      <section id="screen-help" class="screen screen--overlay is-hidden" aria-label="Nasıl oynanır" aria-hidden="true">
+        <div class="panel help-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+          <button id="btnHelpClose" class="panel-back" type="button">← KAPAT</button>
+          <div class="panel-head">
+            <p class="eyebrow">OYUN REHBERİ</p>
+            <h2 id="helpTitle">NASIL OYNANIR?</h2>
+          </div>
+          <div id="helpContent" class="help-content"></div>
+          <div class="panel-actions">
+            <button id="btnHelpOk" class="btn btn-primary" type="button">ANLADIM, KORTTA GÖRÜŞÜRÜZ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== BAŞLANGIÇ GERİ SAYIMI ===================== -->
+      <section id="screen-countdown" class="screen screen--countdown is-hidden" aria-live="assertive" aria-hidden="true">
+        <div class="countdown-halo" aria-hidden="true"></div>
+        <p class="countdown-kicker">MAÇ BAŞLIYOR</p>
+        <div id="countdownValue" class="countdown-value">3</div>
+        <p class="countdown-sub" id="countdownSub">İLK 5 PUAN MAÇI KAZANIR</p>
+      </section>
+
+      <!-- ===================== SAYI BİLDİRİMİ ===================== -->
+      <div id="pointBanner" class="point-banner is-hidden" role="status" aria-live="polite">
+        <span class="point-tag" id="pointBannerTag">SAYI</span>
+        <strong class="point-winner" id="pointBannerWinner">OYUNCU 1</strong>
+        <span class="point-reason" id="pointBannerReason">RAKİP DIŞARI VURDU</span>
+      </div>
+
+      <!-- ===================== DURAKLATMA ===================== -->
+      <section id="screen-pause" class="screen screen--overlay is-hidden" aria-label="Maç duraklatıldı" aria-hidden="true">
+        <div class="panel pause-panel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <p class="eyebrow">MAÇ DURAKLATILDI</p>
+          <h2 id="pauseTitle">MOLA</h2>
+          <div class="pause-score" id="pauseScore">0 <span>:</span> 0</div>
+          <p class="panel-desc" id="pauseNote">Nefeslen. Kort seni bekliyor.</p>
+          <div class="panel-actions panel-actions--stack">
+            <button id="btnResume" class="btn btn-primary btn-lg" type="button">DEVAM ET</button>
+            <button id="btnRestartPause" class="btn btn-secondary" type="button">YENİDEN BAŞLAT</button>
+            <button id="btnMenuPause" class="btn btn-ghost" type="button">ANA MENÜ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MAÇ SONUCU ===================== -->
+      <section id="screen-result" class="screen screen--overlay screen--result is-hidden" aria-label="Maç sonucu" aria-hidden="true">
+        <div class="panel result-panel" role="dialog" aria-modal="true" aria-labelledby="resultHeading">
+          <div class="result-emblem" aria-hidden="true">
+            <span class="result-ring"></span>
+            <span class="result-ball"></span>
+          </div>
+          <p class="eyebrow" id="resultEyebrow">MAÇ TAMAMLANDI</p>
+          <h2 id="resultHeading">ŞAMPİYON</h2>
+          <p class="result-winner" id="resultWinner">OYUNCU 1</p>
+          <div class="result-score" id="resultScore" aria-label="Final skoru">5 <span>—</span> 0</div>
+          <div class="result-stats" id="resultStats"></div>
+          <div class="panel-actions">
+            <button id="btnReplay" class="btn btn-primary btn-lg" type="button">TEKRAR OYNA</button>
+            <button id="btnMenuResult" class="btn btn-secondary btn-lg" type="button">ANA MENÜ</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <p class="below-stage">ULTIMATE TENNIS · Tek dosyalık bağımsız tarayıcı oyunu · Klavye ile oynanır</p>
+
+    <noscript>
+      <div class="noscript">ULTIMATE TENNIS'i oynamak için tarayıcında JavaScript etkin olmalı.</div>
+    </noscript>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
